@@ -112,3 +112,84 @@ The backend solution will consist of a **layered architecture** following the cl
   - Centralized log management when integrated with Elasticsearch and Kibana.
 
 ---
+### Frontend Architecture
+
+The frontend will be built using **Next.js**, a React-based framework, to provide a modern, dynamic, and responsive user experience. It incorporates server-side rendering (SSR) and static site generation (SSG) to optimize performance and SEO.
+
+---
+
+#### **Key Features**
+1. **Component-Based Architecture**:
+   - Breaks the user interface into reusable and independent components to ensure modularity and reusability.
+   - Examples:
+     - `ScenarioList`: Displays a list of scenarios.
+     - `ScenarioDetail`: Renders the details of a single scenario.
+     - `ScenarioForm`: Handles the creation and editing of scenarios.
+     - `SearchBar`: Provides search and filtering functionality.
+
+4. **Routing**:
+   - Built-in `App Routing` provided by Next.js.
+   - Implements dynamic routing for entities such as scenarios:
+     - `/scenarios`: Displays all scenarios.
+     - `/scenarios/[id]`: Displays a specific scenario.
+   - Nested routing for related features (e.g., `/projects` or `/tags`).
+
+5. **Search Integration**:
+   - Integrates with the backend's Elasticsearch-powered API endpoints.
+
+6. **Responsive Design**:
+   - Uses modern CSS frameworks (e.g., Tailwind CSS and ShadCn) to ensure the application is accessible and visually appealing across devices (desktop, tablet, mobile).
+
+7. **Authentication**:
+   - Implements **JWT-based authentication** with protected routes for user-specific pages.
+
+8. **Error Handling**:
+   - Provides centralized error handling with user-friendly messages.
+   - Includes global error boundaries for React components.
+
+---
+
+#### **Folder Structure**
+Organized for scalability and maintainability:
+```
+# All inside /src folder
+/components
+  /Scenario
+    - ScenarioList.jsx
+    - ScenarioDetail.jsx
+    - ScenarioForm.jsx
+  /Layout
+    - Header.jsx
+    - Footer.jsx
+  /Common
+    - SearchBar.jsx
+/pages
+  - index.js
+  - scenarios/index.js
+  - scenarios/[id].js
+  - login.js
+/context
+  - AuthContext.js
+  - ScenarioContext.js
+/services
+  - /api // Handles API calls
+  - /auth // Authentication-related functions
+/styles
+  - global.css // Global styles
+```
+
+---
+
+#### **Technologies Used**
+1. **Framework**: Next.js
+3. **Styling**: Tailwind CSS and ShadCn
+4. **API Integration**: Axios or Fetch API for backend communication
+5. **Authentication**: JWT-based with NextAuth.js or custom middleware
+6. **Testing**:
+   - Unit Testing: Vitest and React Testing Library
+   - End-to-End Testing: Cypress
+
+
+
+---
+
