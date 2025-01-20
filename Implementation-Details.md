@@ -1,15 +1,16 @@
 # Tech Stack
 
-## Backend:
+## Backend
   - Framework: ASP.NET Core Web API
   - Features:
     - RESTful API endpoints
     - Entity Framework Core for database interaction
     - MediatR: managing communications
     - AutoMapper: managing mapping.
+    - IdentityCore: managing authentication and user management.
   - Database: SQL Server
 
-- **Frontend**:
+- **Frontend**
   - Framework: Next.js (React-based)
   - Features:
     - Component-based architecture
@@ -25,7 +26,7 @@ The backend solution will consist of a **layered architecture** following the cl
 
 ---
 
-#### **1. Application**
+#### **Application**
 - **Purpose**: Contains all the business logic of the project.
 - **Key Responsibilities**:
   - Encapsulates business logic and application rules.
@@ -38,7 +39,7 @@ The backend solution will consist of a **layered architecture** following the cl
 
 ---
 
-#### **2. Infrastructure**
+#### **Infrastructure**
 - **Purpose**: Handles all persistence and infrastructure concerns.
 - **Key Responsibilities**:
   - **Database Interaction**:
@@ -62,7 +63,7 @@ The backend solution will consist of a **layered architecture** following the cl
 
 ---
 
-#### **3. API**
+#### **API**
 - **Purpose**: The entry point for the application, providing endpoints for external clients.
 - **Key Responsibilities**:
   - Exposes RESTful endpoints using ASP.NET Core controllers.
@@ -193,3 +194,127 @@ Organized for scalability and maintainability:
 
 ---
 
+
+# Domain Models
+
+## User (Aggregate Root)
+Represents an individual using the application, leveraging **ASP.NET Identity Core** for authentication and user management. Supports multi-tenant functionality by associating users with their own fields and tags.
+
+| **Attribute**     | **Type**              | **Description**                            |
+|--------------------|-----------------------|--------------------------------------------|
+| `Id`          | `UserId`              | Unique identifier for the user (Primary Key). |
+| `Username`        | `string`              | User's chosen name (managed by Identity Core). |
+| `Email`           | `string`              | User's email address (managed by Identity Core). |
+| `PasswordHash`    | `string`              | Hashed password for authentication (managed by Identity Core). |
+| `CreatedAt`       | `datetime`            | Timestamp when the user account was created. |
+| `UpdatedAt`       | `datetime`            | Timestamp when the user account was last updated. |
+| **Relationships** |                       |                                              |
+| `ScenarioIds`     | `ICollection<ScenarioId>` | References to scenarios created by the user. |
+| `TagIds`          | `ICollection<TagId>`      | References to tags defined by the user.      |
+| `FieldIds`        | `ICollection<FieldId>`    | References to fields defined by the user.    |
+
+---
+
+## Scenario (Aggregate Root)
+Represents a documented scenario that users create to store structured or free-form data about achievements or experiences.
+
+| **Attribute**      | **Type**            | **Description**                            |
+|---------------------|---------------------|--------------------------------------------|
+| `Id`       | `ScenarioId`        | Unique identifier for the scenario (Primary Key). |
+| `UserId`           | `UserId`            | Foreign key linking to the `User` who created the scenario. |
+| `Title`            | `string`            | Brief title or name for the scenario.       |
+| `Date`             | `datetime?`         | [Optional] Custom date related to the scenario, such as event date. |
+| `CreatedAt`        | `datetime`          | Timestamp when the scenario was created.    |
+| `UpdatedAt`        | `datetime`          | Timestamp when the scenario was last updated. |
+| **Relationships**  |                     |                                             |
+| `TagIds`           | `ICollection<TagId>` | References to tags associated with this scenario. |
+| `ScenarioFields`   | `ICollection<ScenarioField>` | List of fields and their values in the scenario. |
+
+### ScenarioField (Part of Scenario Aggregate)
+Stores the values of fields for a specific scenario.
+
+| **Attribute**      | **Type**           | **Description**                            |
+|---------------------|--------------------|--------------------------------------------|
+| `FieldId`          | `FieldId`          | Foreign key linking to the `Field`.         |
+| `Value`            | `string`           | Content or value of the field.              |
+---
+
+## Tag (Aggregate Root)
+Represents a keyword or category assigned to scenarios for better organization and searchability.
+
+| **Attribute**     | **Type**           | **Description**                            |
+|--------------------|--------------------|--------------------------------------------|
+| `Id`           | `TagId`            | Unique identifier for the tag (Primary Key). |
+| `UserId`          | `UserId`           | Foreign key linking to the `User` who owns the tag. |
+| `Name`            | `string`           | (Unique) name of the tag (e.g., "Leadership").       |
+| `CreatedAt`       | `datetime`         | Timestamp when the tag was created.         |
+| `UpdatedAt`       | `datetime`         | Timestamp when the tag was last updated.    |
+
+---
+
+## Field (Aggregate Root)
+Defines the structure of a scenario by representing individual components (e.g., "Situation", "Task", "Action", "Result"). Each field is scoped to a specific user.
+
+| **Attribute**     | **Type**           | **Description**                            |
+|--------------------|--------------------|--------------------------------------------|
+| `Id`         | `FieldId`          | Unique identifier for the field (Primary Key). |
+| `UserId`          | `UserId`           | Foreign key linking to the `User` who owns the field. |
+| `Name`            | `string`           | (Unique) Name of the field (e.g., "Task").           |
+| `CreatedAt`       | `datetime`         | Timestamp when the field was created.       |
+| `UpdatedAt`       | `datetime`         | Timestamp when the field was last updated.  |
+
+---
+
+## UML Diagram
+```mermaid
+classDiagram
+    class User {
+        Id 
+        Username
+        Email
+        PasswordHash
+        CreatedAt
+        UpdatedAt
+        ScenarioIds
+        TagIds
+        FieldIds
+    }
+
+    class Scenario {
+        Id
+        UserId
+        Title
+        Date?
+        CreatedAt
+        UpdatedAt
+        TagIds
+        ScenarioFields
+    }
+
+    class Tag {
+        Id
+        UserId
+        Name
+        CreatedAt
+        UpdatedAt
+    }
+
+    class Field {
+        Id
+        UserId
+        Name
+        CreatedAt
+        UpdatedAt
+    }
+
+    class ScenarioField {
+        FieldId
+        Value
+    }
+
+    User --> Scenario : owns
+    User --> Tag : defines
+    User --> Field : defines
+    Scenario --> Tag : references (Many-to-Many)
+    Scenario --> ScenarioField : contains
+    ScenarioField --> Field : references
