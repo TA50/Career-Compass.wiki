@@ -13,7 +13,7 @@ With an intuitive interface and robust functionality, Career Compass is your all
 
 ---
 
-## Goals
+## Objectives
 
 The primary goals of **Career Compass** are to:
 - Provide a structured and user-friendly platform for managing interview preparation.
